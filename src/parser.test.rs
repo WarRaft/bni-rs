@@ -56,3 +56,16 @@ fn looks_up_sections_and_repeated_keys() {
     assert!(s.items[2].key.is_none());
     assert!(doc.section("s").is_none());
 }
+
+#[test]
+fn raw_values_are_the_rest_of_the_line() {
+    let src = "[s]\nraw=a, \"b // c\nplain=a, \"b\"\n";
+    let doc = crate::parse_with(src, &|k| k == "raw");
+    let items = &doc.sections[0].items;
+    assert_eq!(items[0].fields.len(), 1);
+    assert_eq!(items[0].value_text(), "a, \"b // c");
+    assert_eq!(items[1].fields.len(), 2);
+    assert!(doc.errors.is_empty(), "{:?}", doc.errors);
+    // Without it, the unclosed quote is text to the end of the line.
+    assert_eq!(crate::parse(src).sections[0].items[0].fields.len(), 2);
+}

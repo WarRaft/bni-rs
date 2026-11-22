@@ -3,7 +3,7 @@
 //! error and the parser moves to the next line.
 
 use crate::ast::*;
-use crate::lexer::tokenize;
+use crate::lexer::{tokenize, tokenize_with};
 use crate::token::{Tok, Token};
 use parser_rs::TokenStream;
 
@@ -16,8 +16,18 @@ pub struct Parser {
 
 impl Parser {
     pub fn parse_str(src: &str) -> Document {
+        Parser::parse_tokens(tokenize(src))
+    }
+
+    /// [`parse_str`](Self::parse_str), with the values of the keys `raw`
+    /// says read as they are (see [`tokenize_with`]).
+    pub fn parse_str_with(src: &str, raw: &dyn Fn(&str) -> bool) -> Document {
+        Parser::parse_tokens(tokenize_with(src, raw))
+    }
+
+    fn parse_tokens(tokens: Vec<Token<Tok>>) -> Document {
         let mut p = Parser {
-            tokens: TokenStream::new(tokenize(src)),
+            tokens: TokenStream::new(tokens),
             doc: Document::default(),
         };
         while !p.tokens.at_eof() {

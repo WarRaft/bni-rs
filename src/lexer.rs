@@ -14,17 +14,26 @@ use crate::token::{Tok, Token};
 /// (none after the last line), then [`Tok::Eof`]. `\r\n` endings and a
 /// leading byte-order mark are accepted.
 pub fn tokenize(src: &str) -> Vec<Token<Tok>> {
+    tokenize_with(src, &|_| false)
+}
+
+/// [`tokenize`], with the values of the keys `raw` says (given the key,
+/// trimmed) as they are: one [`Tok::Text`] from after the `=` (and the
+/// spaces after it) to the end of the line, its own spaces at the end
+/// dropped. Nothing in it is split, quoted or a comment: for text forms
+/// whose values have a syntax of their own.
+pub fn tokenize_with(src: &str, raw: &dyn Fn(&str) -> bool) -> Vec<Token<Tok>> {
     let src = src.strip_prefix('\u{FEFF}').unwrap_or(src);
     let mut out = Vec::new();
     let (mut line, mut end) = (1, 1);
-    for (i, raw) in src.split('\n').enumerate() {
+    for (i, source) in src.split('\n').enumerate() {
         if i > 0 {
             // The line break sits just past the previous line's last char.
             out.push(Token::new(Tok::Newline, line, end, end + 1));
             line += 1;
         }
-        let chars: Vec<char> = raw.strip_suffix('\r').unwrap_or(raw).chars().collect();
-        scan_line(&chars, line, &mut out);
+        let chars: Vec<char> = source.strip_suffix('\r').unwrap_or(source).chars().collect();
+        scan_line(&chars, line, raw, &mut out);
         end = chars.len() + 1;
     }
     out.push(Token::new(Tok::Eof, line, end, end));
@@ -59,7 +68,7 @@ fn trim(chars: &[char], mut start: usize, mut end: usize) -> (usize, usize) {
     (start, end)
 }
 
-fn scan_line(chars: &[char], line: usize, out: &mut Vec<Token<Tok>>) {
+fn scan_line(chars: &[char], line: usize, raw: &dyn Fn(&str) -> bool, out: &mut Vec<Token<Tok>>) {
     let len = chars.len();
     let (first, last) = trim(chars, 0, len);
     if first == last {
@@ -76,7 +85,14 @@ fn scan_line(chars: &[char], line: usize, out: &mut Vec<Token<Tok>>) {
             out.push(tok(Tok::Key(text(chars, 0, eq)), line, 0, eq));
         }
         out.push(tok(Tok::Eq, line, eq, eq + 1));
-        scan_values(chars, eq + 1, line, out);
+        if raw(text(chars, 0, eq).trim()) {
+            let (start, end) = trim(chars, eq + 1, chars.len());
+            if start < end {
+                out.push(tok(Tok::Text(text(chars, start, end)), line, start, end));
+            }
+        } else {
+            scan_values(chars, eq + 1, line, out);
+        }
     } else {
         out.push(tok(Tok::Junk(text(chars, first, last)), line, first, last));
     }

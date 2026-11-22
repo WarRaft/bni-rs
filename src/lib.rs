@@ -28,3 +28,11 @@ pub use semantic::{encoded_semantic_tokens, semantic_tokens};
 pub fn parse(src: &str) -> Document {
     Parser::parse_str(src)
 }
+
+/// [`parse`], with the values of the keys `raw` says (given the key,
+/// trimmed) read as they are: all the rest of the line, one field of one
+/// part, not split at commas, unquoted, no comment. For text forms whose
+/// values have a syntax of their own.
+pub fn parse_with(src: &str, raw: &dyn Fn(&str) -> bool) -> Document {
+    Parser::parse_str_with(src, raw)
+}
