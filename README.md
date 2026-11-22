@@ -220,6 +220,31 @@ Repeated keys and space-only keys are **not**, because both are normal
 
 Brackets and commas get no token.
 
+## Patches
+
+`bni_rs::patch(base, patch)` changes a file by another one, a patch
+written like it (`TriggerData.patch.txt` for `TriggerData.txt`, say), by
+meaning, never by gluing the texts together:
+
+- a key the base's section has: the patch's lines of that key take the
+  place of **all** of the base's, where its first one was. A key may have
+  several lines (`TriggerStrings.txt`: a name, a format), and they are
+  replaced together;
+- a new key goes to the end of its section (of the last header, when the
+  base repeats a section);
+- a new section goes to the end of the file;
+- items before the patch's first header change the base's items before
+  its first header.
+
+Keys and section names compare exactly as written. The patch's comments
+and blank lines are left out; the base keeps its comments, its order and
+its line breaks. The result is the base's text with lines replaced and
+added, so anything that reads the base reads the patched file with all
+of its own rules (which of a repeated key wins, ...) unchanged.
+
+Which file a patch belongs to and where patches are found is the
+caller's business: `wc3-rs` looks them up through a project's layers.
+
 ## How it differs from the other parsers
 
 BNI is a data format, not a programming language, and two of the shared
