@@ -36,13 +36,13 @@ pub fn patch(base: &str, patch: &str) -> String {
     let patch_doc = crate::parse(patch);
     let eol = if base.contains("\r\n") { "\r\n" } else { "\n" };
     // Line `n` (1-based) of the patch, without its line break.
-    let patch_lines: Vec<&str> = patch.lines().collect();
+    let patch_lines: Vec<&str> = parser_rs::lines::lines(patch).collect();
     let patch_line = |n: usize| format!("{}{eol}", patch_lines.get(n - 1).copied().unwrap_or(""));
 
     // The base's lines, and what becomes of each: `edits[n]` replaces
     // line `n` (an empty list drops it), `after[n]` goes after it
     // (`after[0]`: before the first line).
-    let base_lines: Vec<&str> = base.split_inclusive('\n').collect();
+    let base_lines: Vec<&str> = parser_rs::lines::split_inclusive(base).collect();
     let mut edits: HashMap<usize, Vec<String>> = HashMap::new();
     let mut after: HashMap<usize, Vec<String>> = HashMap::new();
     let mut tail: Vec<String> = Vec::new();
@@ -120,13 +120,13 @@ pub fn patch(base: &str, patch: &str) -> String {
             None => out.push_str(line),
         }
         if let Some(lines) = after.get(&n) {
-            if !out.is_empty() && !out.ends_with('\n') {
+            if !out.is_empty() && !out.ends_with(parser_rs::lines::is_break) {
                 out.push_str(eol);
             }
             put(&mut out, lines);
         }
     }
-    if !tail.is_empty() && !out.is_empty() && !out.ends_with('\n') {
+    if !tail.is_empty() && !out.is_empty() && !out.ends_with(parser_rs::lines::is_break) {
         out.push_str(eol);
     }
     put(&mut out, &tail);

@@ -65,3 +65,9 @@ fn nothing_to_patch() {
     assert_eq!(patch(base, "// only a comment\n\n"), base);
     assert_eq!(patch("", "[A]\na=1\n"), "[A]\na=1\n");
 }
+
+#[test]
+fn a_lone_carriage_return_ends_a_line() {
+    // As every line break (`parser_rs::lines`): the base's own kept.
+    assert_eq!(patch("[A]\ra=1\rb=2\r", "[A]\nb=20\n"), "[A]\ra=1\rb=20\n");
+}

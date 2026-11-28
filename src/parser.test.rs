@@ -69,3 +69,11 @@ fn raw_values_are_the_rest_of_the_line() {
     // Without it, the unclosed quote is text to the end of the line.
     assert_eq!(crate::parse(src).sections[0].items[0].fields.len(), 2);
 }
+
+#[test]
+fn a_lone_carriage_return_ends_a_line() {
+    let doc = crate::parse("[A]\ra=1\r[B]\rb=2");
+    let lines: Vec<usize> = doc.sections.iter().map(|s| s.line).collect();
+    assert_eq!(lines, [1, 3]);
+    assert_eq!(doc.sections[1].items.len(), 1);
+}

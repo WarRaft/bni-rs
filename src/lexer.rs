@@ -26,13 +26,14 @@ pub fn tokenize_with(src: &str, raw: &dyn Fn(&str) -> bool) -> Vec<Token<Tok>> {
     let src = src.strip_prefix('\u{FEFF}').unwrap_or(src);
     let mut out = Vec::new();
     let (mut line, mut end) = (1, 1);
-    for (i, source) in src.split('\n').enumerate() {
+    // Every line, `\r\n`, `\n` or a lone `\r` ending it (`parser_rs::lines`).
+    for (i, source) in parser_rs::lines::split(src).enumerate() {
         if i > 0 {
             // The line break sits just past the previous line's last char.
             out.push(Token::new(Tok::Newline, line, end, end + 1));
             line += 1;
         }
-        let chars: Vec<char> = source.strip_suffix('\r').unwrap_or(source).chars().collect();
+        let chars: Vec<char> = source.chars().collect();
         scan_line(&chars, line, raw, &mut out);
         end = chars.len() + 1;
     }
