@@ -27,8 +27,8 @@ pub struct Section {
     /// span at the `[`.
     pub name: Name,
     pub line: usize,
-    /// Whether the header has its closing `]`.
-    pub closed: bool,
+    /// What the game ignores after the `]`.
+    pub ignored: Option<Name>,
     pub items: Vec<Item>,
 }
 
@@ -49,12 +49,13 @@ pub struct Name {
     pub span: Span,
 }
 
-/// `key=value,value,...`. Both sides are optional.
+/// `key=value,value,...`.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Item {
-    /// Everything before the first `=`, exactly as written, so leading
-    /// and trailing spaces are part of it. `None` only when the line
-    /// starts with `=`.
+    /// Everything before the first `=` after the line's first character,
+    /// exactly as written, so leading and trailing spaces are part of it.
+    /// Always there (a line starting with `=` has it in its key);
+    /// optional for documents made by hand.
     pub key: Option<Name>,
     pub line: usize,
     /// The `=`.
@@ -70,8 +71,8 @@ impl Item {
     }
 }
 
-/// One comma-separated field. Usually one part; `a"b"` has two; `a,,b`
-/// has an empty field in the middle.
+/// One field: one part, or none for an empty one (`a,,b` has one in the
+/// middle).
 #[derive(Debug, Clone, PartialEq)]
 pub struct Field {
     pub parts: Vec<Value>,

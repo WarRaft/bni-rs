@@ -22,7 +22,10 @@ fn reads_typed_values() {
         misc.get(key).next().unwrap().fields.iter().map(|f| f.parts[0].kind.clone()).collect()
     };
     assert_eq!(kinds("GoldTextVelocity"), [ValueKind::Int(0), ValueKind::Real(0.03), ValueKind::Int(100)]);
-    assert_eq!(kinds("PuffDuration"), [ValueKind::Int(3000)]);
+    // As the game reads it: the comment part of the value, split at its
+    // comma (the game's atoi takes the 3000 from the first).
+    let puff: Vec<String> = misc.get("PuffDuration").next().unwrap().fields.iter().map(|f| f.text()).collect();
+    assert_eq!(puff, ["3000 // Duration of a puff", " in milliseconds"]);
     assert_eq!(misc.get("Name").next().unwrap().value_text(), "City Building (Diagonal 1, Red)");
     assert_eq!(misc.get("WESTRING_HOTKEY_BACKSLASH").next().unwrap().value_text(), "\\");
     assert_eq!(misc.get("QuickSave").next().unwrap().value_text(), "'S'");

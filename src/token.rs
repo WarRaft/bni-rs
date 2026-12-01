@@ -11,7 +11,7 @@ pub use parser_rs::{ParseError, Token, TokenKindExt};
 pub enum Tok {
     /// `[` opening a section header.
     LBracket,
-    /// The text between `[` and `]` (or the end of the line).
+    /// The text between `[` and `]`, as written.
     SectionName(String),
     /// `]` closing a section header.
     RBracket,
@@ -25,7 +25,8 @@ pub enum Tok {
     /// A value part that is a whole decimal, such as `0.5` or `-3.14`.
     /// The raw text is kept, so `0.00` prints as written.
     Real(String),
-    /// Any other unquoted value part, trimmed.
+    /// Any other unquoted field (as the game has it: not trimmed; ours
+    /// trimmed).
     Text(String),
     /// `"..."`: the text between the quotes. `closed` is false when the
     /// line ends before the closing quote.
@@ -34,8 +35,10 @@ pub enum Tok {
     Comma,
     /// `// ...` to the end of the line.
     Comment,
-    /// A line, or the rest of one, that fits no form: no `=`, or text
-    /// after a section header's `]`.
+    /// What the game ignores after a section header's `]`.
+    Ignored(String),
+    /// A line that fits no form, which the game skips: no `=`, or a `[`
+    /// without `]`.
     Junk(String),
     Newline,
     Eof,
@@ -61,7 +64,7 @@ impl fmt::Display for Tok {
             Tok::Quoted { value, .. } => write!(f, "\"{value}\""),
             Tok::Comma => write!(f, "','"),
             Tok::Comment => write!(f, "comment"),
-            Tok::Junk(t) => write!(f, "'{t}'"),
+            Tok::Ignored(t) | Tok::Junk(t) => write!(f, "'{t}'"),
             Tok::Newline => write!(f, "end of line"),
             Tok::Eof => write!(f, "end of file"),
         }

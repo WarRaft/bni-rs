@@ -22,11 +22,7 @@ pub fn render_dot(doc: &Document) -> String {
 }
 
 fn section_node(s: &Section) -> Node {
-    let label = if s.closed {
-        format!("Section [{}]", s.name.text)
-    } else {
-        format!("Section [{} (unclosed)", s.name.text)
-    };
+    let label = format!("Section [{}]", s.name.text);
     Node::with_children(label, items(&s.items)).tag("decl", Some(Span::whole_line(s.line)))
 }
 

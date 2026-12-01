@@ -1,5 +1,5 @@
 use super::*;
-use crate::parse;
+use crate::parse_text as parse;
 
 #[test]
 fn finds_the_deepest_node() {

@@ -9,15 +9,20 @@
 //!   `variable` + `readonly`;
 //! - comments: `comment`.
 
-use crate::lexer::tokenize;
+use crate::lexer::{Reading, tokenize_as};
 use crate::token::Tok;
 use parser_rs::semantic;
 use parser_rs::{Modifiers, SemanticModifier as M, SemanticToken, SemanticType as T};
 
-/// Every semantic token in `src`, unencoded.
+/// Every semantic token in `src` (read as the game reads), unencoded.
 pub fn semantic_tokens(src: &str) -> Vec<SemanticToken> {
+    semantic_tokens_as(src, Reading::Game)
+}
+
+/// [`semantic_tokens`] of `src` read as `reading` says.
+pub fn semantic_tokens_as(src: &str, reading: Reading) -> Vec<SemanticToken> {
     let decl = Modifiers::of(&[M::Declaration]);
-    tokenize(src)
+    tokenize_as(src, reading, &|_| false)
         .iter()
         .filter_map(|t| {
             let (ty, mods) = match &t.kind {
@@ -27,7 +32,7 @@ pub fn semantic_tokens(src: &str) -> Vec<SemanticToken> {
                 Tok::Int(..) | Tok::Real(_) => (T::Number, Modifiers::NONE),
                 Tok::Quoted { .. } => (T::String, Modifiers::NONE),
                 Tok::Text(s) => text_type(s),
-                Tok::Comment => (T::Comment, Modifiers::NONE),
+                Tok::Comment | Tok::Ignored(_) => (T::Comment, Modifiers::NONE),
                 _ => return None,
             };
             Some(SemanticToken::at(t, ty, mods))
@@ -37,7 +42,12 @@ pub fn semantic_tokens(src: &str) -> Vec<SemanticToken> {
 
 /// [`semantic_tokens`] in the editor's wire format.
 pub fn encoded_semantic_tokens(src: &str) -> Vec<u32> {
-    semantic::encode(semantic_tokens(src), src)
+    encoded_semantic_tokens_as(src, Reading::Game)
+}
+
+/// [`encoded_semantic_tokens`] of `src` read as `reading` says.
+pub fn encoded_semantic_tokens_as(src: &str, reading: Reading) -> Vec<u32> {
+    semantic::encode(semantic_tokens_as(src, reading), src)
 }
 
 fn text_type(s: &str) -> (T, Modifiers) {

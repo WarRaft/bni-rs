@@ -1,7 +1,7 @@
 use super::*;
 
 fn back(value: &str) -> Result<String, ParseError> {
-    let doc = crate::parse(&format!("[s]\nk={value}\n"));
+    let doc = crate::parse_text(&format!("[s]\nk={value}\n"));
     assert_eq!(doc.errors, vec![], "{value}");
     unquote(&doc.sections[0].items[0].fields[0])
 }

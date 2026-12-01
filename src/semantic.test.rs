@@ -1,7 +1,7 @@
 use super::*;
 
 fn at(src: &str, line: usize, col: usize) -> Option<(T, Modifiers, usize)> {
-    semantic_tokens(src)
+    semantic_tokens_as(src, crate::Reading::Text)
         .into_iter()
         .find(|t| t.line == line && t.start_col == col)
         .map(|t| (t.ty, t.mods, t.end_col))
@@ -24,6 +24,13 @@ fn classifies_line_roles() {
     let readonly = Modifiers::of(&[M::Readonly]);
     assert_eq!(at(src, 4, 11), Some((T::Variable, readonly, 21)));
     assert_eq!(at(src, 4, 22), Some((T::Variable, readonly, 33)));
+}
+
+#[test]
+fn as_the_game_reads_a_comment_after_a_value_is_text() {
+    let src = "[Sec]\nKey=text // tail";
+    let last = semantic_tokens(src).into_iter().last().unwrap();
+    assert_eq!((last.ty, last.start_col, last.end_col), (T::String, 5, 17));
 }
 
 #[test]

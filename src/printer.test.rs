@@ -3,7 +3,7 @@ use crate::parse;
 
 #[test]
 fn renders_sections_items_and_fields() {
-    let tree = render_tree(&parse("top=x\n[S]\nk=1,,a\"b\"\n=\"open\n[T"));
+    let tree = render_tree(&crate::parse_text("top=x\n[S]\nk=1,,a\"b\"\nx=\"open\n[T]"));
     let expected = "\
 Document
 ├─ Preamble
@@ -16,9 +16,9 @@ Document
 │  │  └─ Field
 │  │     ├─ Text a
 │  │     └─ Quoted \"b\"
-│  └─ Item (no key)
+│  └─ Item x
 │     └─ Quoted \"open (unterminated)
-└─ Section [T (unclosed)
+└─ Section [T]
 ";
     assert_eq!(tree, expected);
 }

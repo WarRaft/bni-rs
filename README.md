@@ -23,38 +23,42 @@ the [`parser-rs` README](../parser-rs/README.md#principles).
 
 ## The BNI format
 
+**BNI is read as Warcraft III reads it.** The game's own parser of its
+`.txt` tables (Game.dll 1.26a: +0x4d23e0, its values split by +0x4d2360,
+read back by +0x4d1eb0) is the reference: `wc3-run ini` runs it on a file
+alone, and `test/game` has 46 files with what the game made of each
+(`make.py` asks it again). The scanner ([`lexer.rs`](src/lexer.rs)) reads
+the same, and everything (the parser, the lint, the highlighting, the
+viewer, [`game`](src/game.rs)) reads its tokens: there is one reading.
+
+Our own text forms (`wc3.bni`, the object data's and the map files' text)
+are BNI too, read the same with their own values ([`Reading::Text`]: see
+[Our text forms](#our-text-forms)).
+
 ### Lines
 
-A BNI file is **line-oriented**. Every line is read on its own and is
-exactly one of:
-
-| line           | syntax                    | example                                     |
-|----------------|---------------------------|---------------------------------------------|
-| section header | `[Name]`                  | `[TriggerCategories]`                       |
-| item           | `key=value`               | `FadeBuffMinDuration=10`                    |
-| comment        | `// ...`                  | `//*************************************`   |
-| empty          | only spaces and tabs      |                                             |
-
-- **Indentation.** A section header or comment may be indented. On an
-  item line, leading spaces belong to the key (see below).
-- **Line endings.** `\n` and `\r\n` both work. A leading UTF-8 byte-order
-  mark is ignored.
-- **Malformed lines.** A line that is none of the above, typically text
-  with no `=`, is an error, and only that line is affected.
+- A line ends at `\r\n`, `\n` or a lone `\r`; the text at its first NUL. A
+  UTF-8 byte-order mark at the start is skipped.
+- **The first character decides**, nothing skipped before it: `//` makes
+  a comment, `[` a section header, anything else a key. `  [A]` and
+  `  // c` are keys (`  // c=1` sets the key `  // c`); a line of spaces
+  is nothing.
 
 ### Sections
 
 ```ini
 [TriggerCategories]
-[Blight]
 ```
 
-- **The name** is everything between `[` and `]`, as written and
-  case-sensitive.
-- **The closing `]` is optional:** `[Section` is accepted. The name then
-  runs to the end of the line, without trailing spaces.
-- **After `]`** only spaces and a `// comment` may follow.
-- **Items** belong to the nearest section header above them.
+- The name is what's between `[` and `]`, as written (`[ A ]` is ` A `).
+- The rest of the line after `]` is ignored by the game (lint:
+  `ignored-after-header`).
+- **Without `]` it's no header**: the game skips the line, and the
+  section before goes on (a parse error says so).
+- Names are found **whatever their case**: `[Misc]` and `[MISC]` are one
+  section, their keys together (lint: `duplicate-section`).
+- What comes before the first header the game drops (lint:
+  `item-outside-section`).
 
 ### Items
 
@@ -63,95 +67,60 @@ WESTRING_APPNAME=Warcraft III World Editor
 GoldTextColor=255,255,220,0
 ```
 
-- **Key and value.** The key is everything before the **first** `=`,
-  **exactly as written**, spaces included. The value is everything after
-  it, so `K=a=b` has the value `a=b`.
-- **Optional sides.** Both the key and the value may be missing:
-
-  | syntax    | meaning                 |
-  |-----------|-------------------------|
-  | `Key=val` | key with a value        |
-  | `Key=`    | key with an empty value |
-  | `=val`    | no key, just a value    |
-  | `=`       | bare equals sign        |
-
-- **Keys aren't trimmed, on purpose.** UMSWE names its "custom script"
-  trigger entries with keys made **only of spaces**, a different number
-  for each entry. What looks like an indented keyless line is such a key,
-  and its other entries spell it out between underscores:
+- **The key** runs from the line's start to the first `=` after its first
+  character, exactly as written: `Name = x` has the key `Name ` (lint:
+  `spaces-in-key`: the game won't find `Name`), and `=v` is no item at all
+  (the key `=v` has no `=`), `==x` the key `=` with the value `x`.
+- **Keys of spaces only** are UMSWE's custom-script entries, a different
+  number of spaces each; its other entries spell them between underscores:
 
   ```ini
        =0,1,abilcode,scriptcode
   _     _Category=TC_CUSTOM
   ```
 
-- **Repeated keys are normal.** In `TriggerStrings.txt` a key appears up
-  to three times: the display name, the format with parameters, then the
-  hint.
-
-  ```ini
-  MapInitializationEvent=Map Initialization
-  MapInitializationEvent="Map initialization"
-  ```
+- A line without `=` the game skips (a parse error says so).
+- **Repeated keys add**: the fields of a later line go after the earlier
+  ones', so the game's first value is the first line's (the first wins).
+  `TriggerStrings.txt` repeats a key on purpose: the name, the format,
+  the hint. Keys are found whatever their case.
+- **An empty value** (`key=`) is no setting to the game.
 
 ### Values
 
-A value is a list of **fields** separated by commas. Each field is one or
-more **parts**:
+The value is the rest of the line, split into **fields**:
 
-| part            | examples                               | rule                                             |
-|-----------------|----------------------------------------|--------------------------------------------------|
-| integer         | `42`, `-1`, `0`                        | the whole part is `-?digits` (and fits 64 bits)  |
-| real            | `0.5`, `-3.14`, `0.00`, `.5`           | the whole part is `-?digits.digits`, digits on at least one side |
-| quoted string   | `"City Building (Diagonal 1, Red)"`    | `"` to the next `"` on the same line             |
-| unquoted text   | `Warcraft III`, `Kel'Thuzad (Lich)`    | anything else up to `,`, `"`, `//` or line end   |
+| field             | runs                                   | example → fields                         |
+|-------------------|----------------------------------------|------------------------------------------|
+| starting with `"` | to the next `"`; a `,` right after it is skipped | `"a,b",c` → `a,b` `c`          |
+| any other         | to the next `,`                        | `a, b` → `a` ` b`                        |
 
-```ini
-GoldTextColor=255,255,220,0          → int, int, int, int
-GoldTextVelocity=0,0.03,100          → int, real, int
-abilcode=0,1,1,WESTRING_TRIGTYPE_abilcode,integer
-```
+- **Nothing is trimmed** and **`//` is text**: `x=1 // ms` is `1 // ms`
+  (the game's number reading stops at the space, so after a number it's
+  harmless; after text it's part of it, lint: `comment-in-value`).
+- **No escapes, no line breaks**: `"\"` is `\`; an unclosed `"` runs to the
+  line's end. `'` is an ordinary character.
+- After a closing quote anything but `,` starts the next field: `"e"f` is
+  `e` and `f`; `a"b, c"d` is `a"b` and ` c"d` (a quote only opens a field).
+- **Empty fields**: `a,,b` is three, `,a` two; a comma at the end makes
+  none (`a,` is one).
+- A field is a number for highlighting when the whole field is one
+  (`-?digits`, `-?digits.digits`): ` 42` is text.
 
-- **Whitespace around a part isn't part of it.** In `Key= a b ,c` the
-  first part is `a b`. Whitespace *inside* unquoted text is kept.
-- **A part is a number only as a whole.** `12abc`, `1e5`, `1.2.3` and a
-  lone `-` are text.
-- **Empty fields exist.** `a,,b` has three fields, the middle one empty,
-  and `a,` has two.
-- **Adjacent parts form one field.** `a"b, c"d` is one field with the
-  text `ab, cd`. It's rare, but it's how the format behaves.
+### Our text forms
 
-### Quoted strings
+`bni_rs::parse_text` ([`Reading::Text`]) reads lines, sections and keys
+as the game does, and values as our forms write them:
 
-Quote a value when it contains a comma, or `//`, that isn't a separator:
+- `//` after a value is a comment; a header or a comment may be indented;
+- a value is **parts** (quoted strings, unquoted text trimmed) separated
+  by commas, and parts side by side make one field: `"Line one"\n"Line
+  two"` is one string ([`string`](src/string.rs): what a BNI string can't
+  hold goes between quoted parts as an escape);
+- every comma is a boundary: `a,` is two fields.
 
-```ini
-Name="City Building (Diagonal 1, Red)"
-EndCinematic="Cinematic","Arthas' Betrayal","HumanEd"
-FuncKey=~Player," ",~Presses/Releases," the ",~Key," key"
-```
-
-- **Double quotes only.** `'` is an ordinary character:
-  `QuickSave='S'` is the unquoted text `'S'`.
-- **No escape sequences.** A backslash is literal, so
-  `WESTRING_HOTKEY_BACKSLASH="\"` is a one-character string `\`.
-- **No line breaks.** A string can't span lines. An unclosed `"` runs to
-  the end of the line.
-- **`""`** is an empty string.
-
-### Comments
-
-`//` starts a comment anywhere outside a quoted string: on its own line,
-after a section header, or after a value.
-
-```ini
-// standalone
-PuffDuration=3000 // Duration of a puff, in milliseconds
-QuickSave='S'           // Alt-S
-```
-
-There are no block comments, and `;` and `#` are ordinary characters,
-not comments as in Windows INI.
+`parse_with` is `parse_text` with the values of some keys read as they
+are (the rest of the line), for values with a syntax of their own.
 
 ### Conventions inside values
 
@@ -177,7 +146,7 @@ The AST (`ast.rs`):
 ```
 Document
 ├── preamble: [Item]          items before the first header
-├── sections: [Section]       name, line, closed (has `]`), items
+├── sections: [Section]       name, line, ignored (after `]`), items
 │   └── Item                  key: Option<Name>, eq, fields
 │       └── Field             parts, span (zero-width when empty)
 │           └── Value         kind (Int / Real / Text / Quoted{closed}), text, span
@@ -186,9 +155,8 @@ Document
 
 **Errors** (in `Document::errors`, with exact columns):
 
-- a line that is neither a section, an item, nor a comment
-  (`expected '=' in '...'`);
-- text after a section header's `]`.
+- a line without `=` that isn't a header or a comment, and a `[` line
+  without `]`: both skipped by the game.
 
 Every lint diagnostic names its rule. The rule ids, which rules are on
 by default (`infinite-loop` isn't) and how a project switches them
@@ -198,10 +166,12 @@ by default (`infinite-loop` isn't) and how a project switches them
 Repeated keys and space-only keys are **not**, because both are normal
 (see above).
 
-- items before the first section header;
-- a section header missing its `]`;
+- items before the first section header (the game drops them);
 - an empty section name `[]`;
-- a duplicate section header;
+- a duplicate section header, in any case (the game merges them);
+- text after a header's `]` (the game ignores it);
+- spaces at a key's ends (the game won't find it without them);
+- `//` after a text value (to the game, part of it);
 - an unterminated quoted string. This one catches real typos: UMSWE's
   `TriggerStrings.txt` has 39 lines like `=~Script Code"`.
 
@@ -216,7 +186,7 @@ Repeated keys and space-only keys are **not**, because both are normal
 | quoted string, unquoted text        | `string`    |               |
 | `~Name` parameter                   | `parameter` |               |
 | `WESTRING_*`, `TRIGSTR_*` reference | `variable`  | `readonly`    |
-| comment                             | `comment`   |               |
+| comment, what the game ignores after `]` | `comment` |            |
 
 Brackets and commas get no token.
 
@@ -301,8 +271,16 @@ if let Some(types) = doc.section("TriggerTypes") {
 }
 ```
 
-Text forms of binary files (object data, map info) need strings BNI
-can't hold: line breaks, `"`. `bni_rs::string::quote` writes any string
-as quoted parts with escapes between them, `"Line one"\n"Line two"`
-(`\n`, `\r`, `\t`, `\u{...}`), and `bni_rs::string::unquote` reads a
-field back.
+A table as the game has it (sections and keys in any case, a repeated
+key's fields added, the first value the first line's):
+
+```rust
+let table = bni_rs::game::read(&std::fs::read("war3mapMisc.txt")?);
+let gold = table.get("Misc", "GoldTextVelocity", 0); // Some("0")
+```
+
+Text forms of binary files (object data, map info) are read with
+`bni_rs::parse_text` and need strings BNI can't hold: line breaks, `"`.
+`bni_rs::string::quote` writes any string as quoted parts with escapes
+between them, `"Line one"\n"Line two"` (`\n`, `\r`, `\t`, `\u{...}`), and
+`bni_rs::string::unquote` reads a field back.

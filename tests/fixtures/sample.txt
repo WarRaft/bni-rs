@@ -13,7 +13,8 @@ Empty=
 GoldTextColor=255,255,220,0
 GoldTextVelocity=0,0.03,100
 PuffDuration=3000 // Duration of a puff, in milliseconds
-QuickSave='S'           // Alt-S
+// Alt-S
+QuickSave='S'
 Name="City Building (Diagonal 1, Red)"
 WESTRING_HOTKEY_BACKSLASH="\"
 SoundName=Kel'Thuzad (Necromancer)
@@ -22,4 +23,4 @@ Chance=-0.5
 [TriggerActionStrings]
 FuncKey=~Player," ",~Presses/Releases," the ",~Key," key"
 FuncKey="Player key event"
-=~Script Code
+ =~Script Code

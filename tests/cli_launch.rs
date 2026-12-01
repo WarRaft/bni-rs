@@ -84,7 +84,7 @@ fn exits_with_failure_on_a_malformed_line() {
 
     assert!(!output.status.success());
     let stdout = String::from_utf8(output.stdout).expect("stdout should be utf-8");
-    assert!(stdout.contains(":2:1: error: expected '='"), "stdout was: {stdout}");
+    assert!(stdout.contains(":2:1: error: 'no equals sign' is a line without '='"), "stdout was: {stdout}");
 }
 
 #[test]

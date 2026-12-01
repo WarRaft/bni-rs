@@ -15,3 +15,6 @@ path = "src/lib.rs"
 
 [dependencies]
 parser-rs = { path = "../parser-rs" }
+
+[dev-dependencies]
+serde_json = "1"

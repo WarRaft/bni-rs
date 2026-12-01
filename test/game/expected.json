@@ -1,0 +1,502 @@
+{
+ "after_close": {
+  "S:K": [
+   "v"
+  ],
+  "S:[S] JUNK": null,
+  "S:[S] JUNK ": null,
+  "s:[s] junk": null,
+  "s:[s] junk ": null,
+  "s:k": [
+   "v"
+  ]
+ },
+ "backslash": {
+  "S:K": [
+   "\\",
+   "a\\b"
+  ],
+  "s:k": [
+   "\\",
+   "a\\b"
+  ]
+ },
+ "basic": {
+  "S:K": [
+   "v"
+  ],
+  "s:k": [
+   "v"
+  ]
+ },
+ "before_section": {
+  "S:K": [
+   "v"
+  ],
+  "S:K0": null,
+  "s:k": [
+   "v"
+  ],
+  "s:k0": null
+ },
+ "bom": {
+  "S:K": [
+   "v"
+  ],
+  "s:k": [
+   "v"
+  ]
+ },
+ "brackets_in_key": {
+  "S:K[1]": [
+   "v"
+  ],
+  "s:k[1]": [
+   "v"
+  ]
+ },
+ "case_key": {
+  "S:KEY": [
+   "1",
+   "2"
+  ],
+  "s:KEY": [
+   "1",
+   "2"
+  ],
+  "s:Key": [
+   "1",
+   "2"
+  ],
+  "s:key": [
+   "1",
+   "2"
+  ]
+ },
+ "case_section": {
+  "S:K": null,
+  "SEC:K": [
+   "1",
+   "2"
+  ],
+  "SEC:k": [
+   "1",
+   "2"
+  ],
+  "Sec:k": [
+   "1",
+   "2"
+  ],
+  "s:k": null,
+  "sec:k": [
+   "1",
+   "2"
+  ]
+ },
+ "close_bracket_twice": {
+  "S:K": [
+   "v"
+  ],
+  "s:k": [
+   "v"
+  ]
+ },
+ "comment_after_value": {
+  "S:K": [
+   "v // c"
+  ],
+  "s:k": [
+   "v // c"
+  ]
+ },
+ "comment_line": {
+  "S:// K": null,
+  "S:K2": [
+   "w"
+  ],
+  "s:// k": null,
+  "s:k2": [
+   "w"
+  ]
+ },
+ "crlf": {
+  "S:K": [
+   "v"
+  ],
+  "S:K2": [
+   "w"
+  ],
+  "s:k": [
+   "v"
+  ],
+  "s:k2": [
+   "w"
+  ]
+ },
+ "empty_fields": {
+  "S:K": [
+   "a",
+   "",
+   "b"
+  ],
+  "s:k": [
+   "a",
+   "",
+   "b"
+  ]
+ },
+ "empty_quotes": {
+  "S:K": [
+   "",
+   "x"
+  ],
+  "s:k": [
+   "",
+   "x"
+  ]
+ },
+ "empty_section": {
+  ":K": [
+   "v"
+  ],
+  ":k": [
+   "v"
+  ],
+  "S:K": null,
+  "s:k": null
+ },
+ "empty_value": {
+  "S:K": null,
+  "S:K2": [
+   "w"
+  ],
+  "s:k": null,
+  "s:k2": [
+   "w"
+  ]
+ },
+ "eq_in_value": {
+  "S:K": [
+   "a=b"
+  ],
+  "s:k": [
+   "a=b"
+  ]
+ },
+ "fields": {
+  "S:K": [
+   "a",
+   "b",
+   "c"
+  ],
+  "s:k": [
+   "a",
+   "b",
+   "c"
+  ]
+ },
+ "indented_comment": {
+  "S:  // C": [
+   "1"
+  ],
+  "S:// C": null,
+  "S:K": [
+   "v"
+  ],
+  "s:  // c": [
+   "1"
+  ],
+  "s:// c": null,
+  "s:k": [
+   "v"
+  ]
+ },
+ "indented_key": {
+  "S:  K": [
+   "v"
+  ],
+  "S:K": null,
+  "s:  k": [
+   "v"
+  ],
+  "s:k": null
+ },
+ "indented_section": {
+  "S:K": [
+   "v"
+  ],
+  "T:K": null,
+  "s:k": [
+   "v"
+  ],
+  "t:k": null
+ },
+ "keyless": {
+  "S:": null,
+  "s:": null
+ },
+ "leading_comma": {
+  "S:K": [
+   "",
+   "a"
+  ],
+  "s:k": [
+   "",
+   "a"
+  ]
+ },
+ "lone_cr": {
+  "S:K": [
+   "v"
+  ],
+  "S:K2": [
+   "w"
+  ],
+  "s:k": [
+   "v"
+  ],
+  "s:k2": [
+   "w"
+  ]
+ },
+ "lone_quote": {
+  "S:K": [
+   ""
+  ],
+  "s:k": [
+   ""
+  ]
+ },
+ "no_equals": {
+  "S:K": [
+   "v"
+  ],
+  "s:k": [
+   "v"
+  ]
+ },
+ "no_final_newline": {
+  "S:K": [
+   "v"
+  ],
+  "s:k": [
+   "v"
+  ]
+ },
+ "nul_ends": {
+  "S:K": [
+   "v"
+  ],
+  "s:k": [
+   "v"
+  ]
+ },
+ "only_comma": {
+  "S:K": [
+   ""
+  ],
+  "s:k": [
+   ""
+  ]
+ },
+ "quote_mid": {
+  "S:K": [
+   "a\"b",
+   " c\"d"
+  ],
+  "s:k": [
+   "a\"b",
+   " c\"d"
+  ]
+ },
+ "quoted": {
+  "S:K": [
+   "a,b",
+   "c"
+  ],
+  "s:k": [
+   "a,b",
+   "c"
+  ]
+ },
+ "quoted_space_comma": {
+  "S:K": [
+   "a",
+   " ",
+   "b"
+  ],
+  "s:k": [
+   "a",
+   " ",
+   "b"
+  ]
+ },
+ "quoted_then_text": {
+  "S:K": [
+   "e",
+   "f"
+  ],
+  "s:k": [
+   "e",
+   "f"
+  ]
+ },
+ "repeated_key": {
+  "S:K": [
+   "1",
+   "2",
+   "3"
+  ],
+  "s:k": [
+   "1",
+   "2",
+   "3"
+  ]
+ },
+ "repeated_section": {
+  "S:K": [
+   "1",
+   "2"
+  ],
+  "S:M": [
+   "3"
+  ],
+  "S:X": null,
+  "T:K": null,
+  "T:M": null,
+  "T:X": [
+   "0"
+  ],
+  "s:k": [
+   "1",
+   "2"
+  ],
+  "s:m": [
+   "3"
+  ],
+  "s:x": null,
+  "t:k": null,
+  "t:m": null,
+  "t:x": [
+   "0"
+  ]
+ },
+ "section_no_close": {
+  "S:K": [
+   "v"
+  ],
+  "S:K2": [
+   "w"
+  ],
+  "T:K": null,
+  "T:K2": null,
+  "s:k": [
+   "v"
+  ],
+  "s:k2": [
+   "w"
+  ],
+  "t:k": null,
+  "t:k2": null
+ },
+ "section_spaces": {
+  " S :K": [
+   "v"
+  ],
+  " s :k": [
+   "v"
+  ],
+  "S:K": null,
+  "s:k": null
+ },
+ "semicolon": {
+  "S:#K2": [
+   "w"
+  ],
+  "S:;K": [
+   "v"
+  ],
+  "s:#k2": [
+   "w"
+  ],
+  "s:;k": [
+   "v"
+  ]
+ },
+ "single_slash": {
+  "S:/K": [
+   "v"
+  ],
+  "s:/k": [
+   "v"
+  ]
+ },
+ "slash_key": {
+  "S:A/B": [
+   "1"
+  ],
+  "S:A\\C": [
+   "2"
+  ],
+  "s:a/b": [
+   "1"
+  ],
+  "s:a\\c": [
+   "2"
+  ]
+ },
+ "space_line": {
+  "S:K": [
+   "v"
+  ],
+  "s:k": [
+   "v"
+  ]
+ },
+ "spaces_around": {
+  "S:K": null,
+  "S:K ": [
+   " v "
+  ],
+  "s:k": null,
+  "s:k ": [
+   " v "
+  ]
+ },
+ "tab_key": {
+  "S:\tK": [
+   "v"
+  ],
+  "S:K": null,
+  "s:\tk": [
+   "v"
+  ],
+  "s:k": null
+ },
+ "trailing_comma": {
+  "S:K": [
+   "a"
+  ],
+  "s:k": [
+   "a"
+  ]
+ },
+ "unclosed_quote": {
+  "S:K": [
+   "a,b"
+  ],
+  "s:k": [
+   "a,b"
+  ]
+ },
+ "utf8": {
+  "S:K": [
+   "Привет",
+   "мир"
+  ],
+  "s:k": [
+   "Привет",
+   "мир"
+  ]
+ }
+}
