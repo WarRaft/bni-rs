@@ -282,5 +282,7 @@ let gold = table.get("Misc", "GoldTextVelocity", 0); // Some("0")
 Text forms of binary files (object data, map info) are read with
 `bni_rs::parse_text` and need strings BNI can't hold: line breaks, `"`.
 `bni_rs::string::quote` writes any string as quoted parts with escapes
-between them, `"Line one"\n"Line two"` (`\n`, `\r`, `\t`, `\u{...}`), and
-`bni_rs::string::unquote` reads a field back.
+between them, `"Line one"\n"Line two"` (`\n`, `\r`, `\t`, `\u{...}`, and
+`\x{E2}` for a byte that isn't UTF-8, kept as the binary file had it:
+parser-rs `bin::raw_char`), and `bni_rs::string::unquote` reads a field
+back.
