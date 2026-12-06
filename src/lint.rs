@@ -48,10 +48,12 @@ pub fn lint(doc: &Document) -> Vec<Diagnostic> {
             if part.kind == (ValueKind::Quoted { closed: false }) {
                 out.push(Diagnostic::warning(rule::UNTERMINATED_STRING, "unterminated string: missing closing '\"'", item.line));
             }
-            // After a number the game's reading stops at the `//` anyway.
+            // After a number the game's reading stops at the `//` anyway;
+            // a link's `//` (`http://`) is meant.
             if part.kind == ValueKind::Text
                 && let Some((before, _)) = part.text.split_once("//")
                 && before.trim().parse::<f64>().is_err()
+                && !parser_rs::markup::slashes_in_links(&part.text)
             {
                 out.push(Diagnostic::warning(rule::COMMENT_IN_VALUE, format!("'{}': to the game, '//' after a value is part of it (a comment only starts a line)", part.text), item.line));
             }

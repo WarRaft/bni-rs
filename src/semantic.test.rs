@@ -45,3 +45,26 @@ fn encodes_for_the_editor() {
     let data = encoded_semantic_tokens("[S]");
     assert_eq!(data, [0, 1, 1, T::Namespace.index(), M::Declaration.bit()]);
 }
+
+#[test]
+fn a_values_markup_is_highlighted() {
+    let src = "[Errors]\nGold=|cffffcc00%d|r gold\nQ=\"%s|n\"\n";
+    let got: Vec<(usize, usize, usize, T)> = semantic_tokens(src).iter().filter(|t| t.line > 1).map(|t| (t.line, t.start_col, t.end_col, t.ty)).collect();
+    assert_eq!(
+        got,
+        vec![
+            (2, 1, 5, T::Property),
+            (2, 5, 6, T::Operator),
+            (2, 6, 16, T::Keyword),
+            (2, 16, 18, T::Parameter),
+            (2, 18, 20, T::Keyword),
+            (2, 20, 25, T::String),
+            (3, 1, 2, T::Property),
+            (3, 2, 3, T::Operator),
+            (3, 3, 4, T::String),
+            (3, 4, 6, T::Parameter),
+            (3, 6, 8, T::Keyword),
+            (3, 8, 9, T::String),
+        ]
+    );
+}

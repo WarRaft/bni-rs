@@ -32,6 +32,9 @@ fn reports_what_the_game_reads_otherwise() {
     );
     // Our text forms drop the comment.
     assert!(lint(&crate::parse_text("[S]\ny=a // c\n")).is_empty());
+    // A link's `//` is meant; one after it isn't.
+    assert!(messages("[S]\nUPKEEP=Полная информация: |cffffcc00http://xgm.ru/forum|r\n").is_empty());
+    assert_eq!(messages("[S]\nu=http://a.b // c\n").len(), 1);
 }
 
 #[test]

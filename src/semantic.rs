@@ -7,6 +7,9 @@
 //! - `~Name` parts (parameters in `TriggerStrings.txt`): `parameter`;
 //! - `WESTRING_*` / `TRIGSTR_*` parts (string-table references):
 //!   `variable` + `readonly`;
+//! - in text and quoted values, the game's markup
+//!   (`parser_rs::markup`): color codes `|cAARRGGBB`, `|r`, `|n`:
+//!   `keyword`; formats `%d`, `%s`: `parameter`;
 //! - comments: `comment`.
 
 use crate::lexer::{Reading, tokenize_as};
@@ -22,20 +25,40 @@ pub fn semantic_tokens(src: &str) -> Vec<SemanticToken> {
 /// [`semantic_tokens`] of `src` read as `reading` says.
 pub fn semantic_tokens_as(src: &str, reading: Reading) -> Vec<SemanticToken> {
     let decl = Modifiers::of(&[M::Declaration]);
+    let lines: Vec<&str> = parser_rs::lines::lines(src).collect();
+    // A value's text as written (a quoted one's inside its quotes): its
+    // markup highlighted.
+    let marked = |t: &parser_rs::Token<Tok>, quote: usize| -> Option<Vec<SemanticToken>> {
+        let line = lines.get(t.line - 1).filter(|_| t.end_line == t.line)?;
+        parser_rs::markup::marked_tokens(line, t.line, t.col, t.end_col, quote, T::String, Modifiers::NONE)
+    };
     tokenize_as(src, reading, &|_| false)
         .iter()
-        .filter_map(|t| {
+        .flat_map(|t| {
             let (ty, mods) = match &t.kind {
                 Tok::SectionName(_) => (T::Namespace, decl),
                 Tok::Key(_) => (T::Property, decl),
                 Tok::Eq => (T::Operator, Modifiers::NONE),
                 Tok::Int(..) | Tok::Real(_) => (T::Number, Modifiers::NONE),
-                Tok::Quoted { .. } => (T::String, Modifiers::NONE),
-                Tok::Text(s) => text_type(s),
+                Tok::Quoted { closed, .. } => {
+                    if let Some(out) = marked(t, 1).filter(|_| *closed) {
+                        return out;
+                    }
+                    (T::String, Modifiers::NONE)
+                }
+                Tok::Text(s) => {
+                    let (ty, mods) = text_type(s);
+                    if ty == T::String
+                        && let Some(out) = marked(t, 0)
+                    {
+                        return out;
+                    }
+                    (ty, mods)
+                }
                 Tok::Comment | Tok::Ignored(_) => (T::Comment, Modifiers::NONE),
-                _ => return None,
+                _ => return Vec::new(),
             };
-            Some(SemanticToken::at(t, ty, mods))
+            vec![SemanticToken::at(t, ty, mods)]
         })
         .collect()
 }
