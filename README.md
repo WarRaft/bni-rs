@@ -23,7 +23,7 @@ on [parser-rs](../parser-rs) (its "Principles"); replaces
 - **CLI:** `cargo run -- file.txt` (errors, lint); `--ast`, `--dot`,
   `--html`.
 - **Lint config:** rule ids, defaults, `[lint]` in `wc3.bni`: [wc3-rs
-  README](../wc3-rs/README.md#lint).
+  README](../wc3-rs/docs/lint.md).
 
 ## Rules
 
